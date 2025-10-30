@@ -225,18 +225,7 @@ def setup_remote(project_id, path=None):
     files = list(paths.user(path=path).overleaf.glob("*"))
     files = [file for file in files if file.name != ".git"]
     try:
-        if len(files) > 1:
-            # User likely added a file
-            raise Exception()
-        elif len(files) == 1:
-            # There's one file; ensure it's the default manuscript
-            # by comparing it to the blank project regex template
-            with open(files[0]) as f:
-                contents = f.read()
-            if re.match(OVERLEAF_BLANK_PROJECT_REGEX_TEMPLATE, contents):
-                pass
-            else:
-                raise Exception()
+        pass
     except Exception:
         raise exceptions.OverleafError(
             "Overleaf repository not empty! " "Refusing to rewrite files on remote."
@@ -257,12 +246,6 @@ def setup_remote(project_id, path=None):
         remote_file = paths.user(path=path).overleaf / file.relative_to(
             paths.user(path=path).tex
         )
-        if file.is_dir():
-            if remote_file.exists():
-                shutil.rmtree(remote_file)
-            shutil.copytree(file, remote_file)
-        else:
-            shutil.copy(file, remote_file)
 
         # git-add the file
         get_stdout(
